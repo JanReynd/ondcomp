@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onderzoekscompetentie | Mariagaarde secundair</title>
+<meta name="description" content="Alle webapps voor onderzoekscompetentie op één pagina, geordend volgens de fasen van je onderzoek.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<header class="kop"><div class="wrap"><img src="logo.png" alt="Mariagaarde secundair" width="935" height="147"></div></header>
+<main>
+  <section class="intro">
+    <img class="vorm" src="vormen.png" alt="">
+    <div class="wrap">
+      <h1>Onderzoekscompetentie</h1>
+      <p>Kies de fase waarin je onderzoek zit en open de app die je nodig hebt.</p>
+      <label class="zoek" id="zoekvak" hidden><span>Zoek een app</span><input type="search" id="zoek" autocomplete="off"></label>
+    </div>
+  </section>
+  <div class="wrap" id="lijst" aria-live="polite"></div>
+</main>
+<footer class="wrap voet">Wat je invult, blijft bewaard in de browser van dit toestel. Download je pdf voor je van toestel wisselt.</footer>
+<noscript><p class="wrap">Zet JavaScript aan om de apps te zien.</p></noscript>
+<script src="ondcomp.js"></script>
+<script>
+const pijl = '<span class="pijl" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>';
+let apps = [];
+
+function kaart(a) {
+  const weg = extern(a.url);
+  return '<li><a class="app" href="' + esc(a.url) + '"' + (weg ? ' target="_blank" rel="noopener"' : '') + '><span><h3>' + esc(a.titel) + '</h3>' +
+    (a.tekst ? '<p>' + esc(a.tekst) + '</p>' : '') + (weg ? '<small>Opent in een nieuw tabblad</small>' : '') + '</span>' + pijl + '</a></li>';
+}
+function toon() {
+  const woorden = $('zoek').value.toLowerCase().trim().split(/\s+/);
+  const gevonden = apps.filter(a => woorden.every(w => [a.titel, a.tekst, a.vak].join(' ').toLowerCase().includes(w)));
+  $('lijst').innerHTML = groepeer(gevonden).map(g =>
+    '<section class="fase"><div class="naam"><span class="letter' + (g.letter.length > 1 ? ' breed' : '') + '" aria-hidden="true">' + esc(g.letter) + '</span><h2>' + esc(g.naam) + '</h2>' +
+    (g.uitleg ? '<p>' + esc(g.uitleg) + '</p>' : '') + '</div><ul class="apps">' + g.apps.map(kaart).join('') + '</ul></section>').join('') ||
+    '<div class="melding"><h2>' + (apps.length ? 'Geen app gevonden' : 'Er staan nog geen apps klaar') + '</h2><p>' + (apps.length ? 'Probeer een ander zoekwoord.' : 'Kom later terug.') + '</p></div>';
+}
+leesLijst().then(lijst => {
+  apps = lijst.filter(a => !fout(a) && a.zichtbaar !== false);
+  $('zoekvak').hidden = apps.length < 7;
+  $('zoek').oninput = toon;
+  toon();
+}).catch(() => {
+  $('lijst').innerHTML = '<div class="melding"><h2>De apps kunnen niet geladen worden</h2><p>' + (location.protocol === 'file:'
+    ? 'Deze pagina werkt pas als ze online staat, bijvoorbeeld op GitHub Pages.'
+    : 'Vernieuw de pagina. Lukt het dan nog niet, verwittig dan je leerkracht.') + '</p></div>';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ovur-cyclus",
+    "titel": "De OVUR-cyclus",
+    "vak": "Hele traject",
+    "tekst": "Leer in vier fasen hoe je een onderzoek opzet, uitvoert en evalueert. Met theorie, oefeningen en een exit ticket per fase.",
+    "url": "apps/ovur/index.html",
+    "zichtbaar": true,
+    "art": "loep",
+    "kleur": "#c8c8e6"
+  },
+  {
+    "id": "werkpunten-literatuurstudie",
+    "titel": "Werkpunten literatuurstudie",
+    "vak": "Voorbereiden",
+    "tekst": "Leg je feedbackrapport ernaast, werk je verbeterpunten stap voor stap af en download je persoonlijke plan als pdf.",
+    "url": "apps/werkpunten-literatuurstudie/index.html",
+    "zichtbaar": true,
+    "art": "checklist",
+    "kleur": "#c8c8e6"
+  },
+  {
+    "id": "onderzoeksopzet",
+    "titel": "De onderzoeksopzet",
+    "vak": "Voorbereiden",
+    "tekst": "Werk je onderzoeksvraag, hypothese, methode en planning uit en download je onderzoeksplan als pdf.",
+    "url": "apps/onderzoeksopzet/index.html",
+    "zichtbaar": true,
+    "art": "pen",
+    "kleur": "#c8c8e6"
+  }
+]

@@ -1,0 +1,89 @@
+/* Huisstijl Mariagaarde secundair: Rubik, #1E3282 en de officiële tinten */
+:root{
+  --blauw:#1E3282;--blauw-2:#5A6EAA;--blauw-3:#8C96C8;--blauw-4:#C8C8E6;
+  --grijs:#323232;--licht:#F1F1F9;--wit:#fff;
+  --font:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{color-scheme:light}
+body{margin:0;background:var(--wit);color:var(--grijs);font:300 1.0625rem/1.5 var(--font)}
+h1,h2,h3,p{margin:0}
+h1{font-weight:500;color:var(--blauw);font-size:clamp(1.6rem,7vw,3.5rem);line-height:1.08;letter-spacing:-.02em}
+h2{font-weight:600;color:var(--blauw);font-size:1.5rem;line-height:1.2}
+h3{font-weight:500;color:var(--blauw);font-size:1.3rem;line-height:1.25}
+b,strong{font-weight:600}
+a{color:var(--blauw)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blauw-2);outline-offset:3px}
+.wrap{width:min(1120px,100% - 2.5rem);margin-inline:auto}
+
+.kop{border-bottom:1px solid var(--blauw-4)}
+.kop .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1rem}
+.kop img{display:block;height:36px;width:auto}
+
+/* startpagina */
+.intro{position:relative;overflow:hidden;background:var(--licht)}
+#lijst>.fase:first-child{border-top:0}
+#lijst>.melding{margin-top:2.25rem}
+.intro .wrap{padding-block:clamp(2.25rem,6vw,4.5rem) clamp(2rem,5vw,3.75rem)}
+.intro p{font-weight:400;font-size:1.2rem;max-width:34ch;margin-top:1rem}
+.intro .vorm{position:absolute;inset:0 0 0 auto;height:100%;width:auto;pointer-events:none}
+@media(max-width:899px){.intro .vorm{display:none}}
+.zoek{display:block;max-width:26rem;margin-top:1.75rem}
+.zoek span{display:block;font-weight:400;margin-bottom:.35rem}
+
+.fase{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:1.5rem 3rem;padding-block:2.25rem;border-top:1px solid var(--blauw-4)}
+.fase .naam{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 1rem;align-items:center;align-content:start}
+.letter{display:grid;place-items:center;height:3.25rem;min-width:3.25rem;padding-inline:.9rem;border-radius:2rem;background:var(--blauw);color:var(--wit);font-weight:500;font-size:1.45rem;line-height:1}
+.letter.breed{font-size:1.05rem;letter-spacing:.06em}
+.fase .naam p{grid-column:1/-1;margin-top:.85rem}
+.apps{list-style:none;margin:0;padding:0;display:grid;gap:.9rem}
+.app{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.25rem;align-items:center;padding:1.35rem 1.5rem;border-radius:12px;background:var(--licht);color:var(--grijs);text-decoration:none;transition:background-color .15s}
+.app p{margin-top:.35rem;max-width:58ch}
+.app small{display:block;margin-top:.5rem;font-size:.92rem;font-weight:400}
+.app .pijl{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--wit);color:var(--blauw);transition:background-color .15s,color .15s}
+.app:hover{background:#E4E4F3}
+.app:hover .pijl,.app:focus-visible .pijl{background:var(--blauw);color:var(--wit)}
+.melding{padding:1.5rem;border-radius:12px;background:var(--licht);margin-block:1.5rem 3rem}
+.melding h2{margin-bottom:.4rem}
+.voet{border-top:1px solid var(--blauw-4);margin-top:1.5rem;padding-block:1.75rem 2.75rem;font-size:.98rem}
+@media(max-width:760px){
+  .fase{grid-template-columns:minmax(0,1fr);gap:1.25rem;padding-block:1.75rem}
+  .app{padding:1.15rem;gap:.9rem}
+  .kop img{height:30px}
+}
+
+/* velden en knoppen */
+input,select,textarea{width:100%;padding:.65rem .8rem;border:1px solid var(--blauw-3);border-radius:8px;background:var(--wit);font-weight:400}
+textarea{resize:vertical;min-height:5.5rem}
+.knop{display:inline-block;border:0;border-radius:8px;padding:.65rem 1.1rem;background:var(--blauw);color:var(--wit);font-weight:500;line-height:1.3;text-decoration:none;cursor:pointer}
+.knop:hover{background:var(--blauw-2)}
+.knop.licht{background:var(--blauw-4);color:var(--blauw)}
+.knop.licht:hover{background:#B6B6DB}
+.knop:disabled{opacity:.4;cursor:default}
+
+/* beheer */
+.beheer h1{font-size:clamp(1.7rem,5vw,2.6rem)}
+.beheer main{padding-block:2.25rem 4rem}
+.beheer .lead{margin-top:.75rem;max-width:62ch}
+.rij{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.balk{justify-content:space-between;margin-block:2.25rem 1rem}
+.lijst{list-style:none;margin:0;padding:0}
+.lijst li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.75rem 1.5rem;align-items:center;padding-block:1.1rem;border-top:1px solid var(--blauw-4)}
+.lijst .uit h3,.lijst .uit p{opacity:.6}
+.lijst .waar{font-size:.95rem;overflow-wrap:anywhere}
+.lijst .staat{font-weight:500}
+.lijst .fout{border-left:4px solid var(--blauw);padding-left:.6rem;margin-top:.35rem;font-weight:400}
+.klein{padding:.45rem .75rem;font-size:.95rem}
+.klaarzetten{background:var(--licht);border-radius:12px;padding:1.5rem;margin-top:1.75rem}
+.klaarzetten ol{margin:.9rem 0;padding-left:1.4rem;display:grid;gap:.75rem}
+.klaarzetten li::marker{font-weight:600;color:var(--blauw)}
+@media(max-width:760px){.lijst li{grid-template-columns:minmax(0,1fr)}}
+dialog{width:min(36rem,100% - 2rem);max-height:92dvh;overflow:auto;border:0;border-radius:14px;padding:1.6rem;color:inherit}
+dialog::backdrop{background:rgb(30 50 130/.45)}
+dialog form{display:grid;gap:1.05rem}
+.veld{display:grid;gap:.3rem;font-weight:500}
+.veld small{font-weight:300;font-size:.95rem}
+.formfout{border-left:4px solid var(--blauw);padding:.3rem 0 .3rem .8rem;font-weight:500}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

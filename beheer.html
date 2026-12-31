@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Apps beheren | Onderzoekscompetentie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body class="beheer">
+<header class="kop"><div class="wrap"><img src="logo.png" alt="Mariagaarde secundair" width="935" height="147"><a href="./">Naar de startpagina</a></div></header>
+<main class="wrap">
+  <h1>Apps beheren</h1>
+  <p class="lead">Voeg apps toe, pas ze aan of haal ze weg. Leerlingen zien je wijzigingen pas als je de nieuwe lijst op GitHub zet. Deze pagina toont je dan hoe.</p>
+
+  <section class="klaarzetten" id="publiceer" hidden>
+    <h2>Zet je wijzigingen online</h2>
+    <ol>
+      <li><div class="rij"><button class="knop" id="kopieer">Kopieer de nieuwe lijst</button><span id="gekopieerd" role="status"></span></div></li>
+      <li><span id="opengithub"></span></li>
+      <li>Klik in de tekst, druk op <b>Ctrl + A</b> en dan op <b>Ctrl + V</b>.</li>
+      <li>Klik op <b>Commit changes</b> en bevestig. Na enkele minuten staat het online.</li>
+    </ol>
+    <div class="rij"><button class="knop licht klein" id="download">Download lesson.json</button><button class="knop licht klein" id="herstel">Maak alles ongedaan</button></div>
+  </section>
+
+  <div class="rij balk"><h2 id="aantal">Apps</h2><button class="knop" id="nieuw">App toevoegen</button></div>
+  <ul class="lijst" id="lijst"></ul>
+</main>
+
+<dialog id="venster" aria-labelledby="venstertitel">
+  <form id="form" novalidate>
+    <h2 id="venstertitel">App toevoegen</h2>
+    <p id="uploadtip"></p>
+    <label class="veld">Titel<input id="titel" autocomplete="off"></label>
+    <label class="veld">Korte beschrijving<small>Zeg in één of twee zinnen wat leerlingen ermee doen.</small><textarea id="tekst"></textarea></label>
+    <label class="veld">Groep<select id="vak"></select></label>
+    <label class="veld" id="eigenveld" hidden>Naam van de nieuwe groep<input id="eigen" autocomplete="off"></label>
+    <label class="veld">Map of internetadres<small>De mapnaam in <b>apps</b>, bijvoorbeeld <b>bronnen</b>. Staat de app elders? Plak dan het volledige adres.</small><input id="url" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+    <p class="formfout" id="formfout" role="alert" hidden></p>
+    <div class="rij"><button class="knop">Bewaar</button><button class="knop licht" type="button" id="annuleer">Annuleer</button></div>
+  </form>
+</dialog>
+
+<script src="ondcomp.js"></script>
+<script>
+let apps = [], origineel = '', index = -1;
+const staat = new Map();                       // url -> 'ja' | 'nee'
+const json = () => JSON.stringify(apps, null, 2) + '\n';
+const gewijzigd = () => origineel !== '' && json() !== origineel;
+
+/* Leidt je repository af uit het adres: naam.github.io/repository/ */
+const eigenaar = /^([\w-]+)\.github\.io$/i.exec(location.hostname)?.[1];
+const repo = location.pathname.split('/')[1];
+const github = eigenaar && repo && !repo.includes('.') ? 'https://github.com/' + eigenaar + '/' + repo : '';
+const naarBuiten = (pad, tekst) => '<a href="' + github + pad + '" target="_blank" rel="noopener">' + tekst + '</a>';
+$('opengithub').innerHTML = github ? naarBuiten('/edit/main/lesson.json', 'Open lesson.json op GitHub') + ' (je moet aangemeld zijn).' : 'Open <b>lesson.json</b> in je repository op GitHub en klik op het potlood.';
+
+const knop = (doe, i, tekst, label, uit) => '<button class="knop licht klein" data-doe="' + doe + '" data-i="' + i + '" aria-label="' + esc(label + ': ' + apps[i].titel) + '"' + (uit ? ' disabled' : '') + '>' + tekst + '</button>';
+const buur = (i, stap) => { let j = i + stap; while (apps[j] && apps[j].vak !== apps[i].vak) j += stap; return apps[j] ? j : -1; };
+
+function toon() {
+  $('aantal').textContent = apps.length === 1 ? '1 app' : apps.length + ' apps';
+  $('publiceer').hidden = !gewijzigd();
+  $('gekopieerd').textContent = '';
+  $('lijst').innerHTML = groepeer(apps).flatMap(g => g.apps).map(a => {
+    const i = apps.indexOf(a), verborgen = a.zichtbaar === false;
+    const probleem = fout(a) || (staat.get(a.url) === 'nee' ? 'Dit bestand staat niet online. Controleer de mapnaam, ook de hoofdletters.' : '');
+    return '<li' + (verborgen ? ' class="uit"' : '') + '><div><h3>' + esc(a.titel) + '</h3><p class="waar">' + esc(a.vak) + ' · <a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.url) + '</a>' +
+      (verborgen ? ' · <span class="staat">verborgen</span>' : '') + '</p>' + (probleem ? '<p class="fout">' + probleem + '</p>' : '') + '</div><div class="rij">' +
+      knop('op', i, '↑', 'Zet hoger', buur(i, -1) < 0) + knop('neer', i, '↓', 'Zet lager', buur(i, 1) < 0) +
+      knop('pas', i, 'Pas aan', 'Pas aan') + knop('zicht', i, verborgen ? 'Toon' : 'Verberg', verborgen ? 'Toon' : 'Verberg') + knop('weg', i, 'Verwijder', 'Verwijder') + '</div></li>';
+  }).join('');
+}
+async function controleer(a) {
+  if (fout(a) || extern(a.url)) return;
+  try { const r = await fetch(a.url, { method: 'HEAD', cache: 'no-cache' }); staat.set(a.url, r.ok ? 'ja' : 'nee'); } catch { return; }
+  toon();
+}
+
+function openVenster(i) {
+  index = i;
+  const a = apps[i] ?? { titel: '', tekst: '', vak: 'Hele traject', url: '' };
+  $('venstertitel').textContent = i < 0 ? 'App toevoegen' : 'App aanpassen';
+  $('uploadtip').hidden = i >= 0;
+  $('uploadtip').innerHTML = 'Staat de map van je app nog niet op GitHub? ' + (github ? naarBuiten('/upload/main/apps', 'Upload ze eerst in de map apps') + '.' : 'Upload ze eerst in de map <b>apps</b>.');
+  const groepen = [...new Set([...FASEN.map(f => f.naam), ...apps.map(x => x.vak)])];
+  $('vak').innerHTML = groepen.map(n => '<option>' + esc(n) + '</option>').join('') + '<option value="">Nieuwe groep…</option>';
+  $('vak').value = a.vak; $('eigen').value = ''; $('eigenveld').hidden = true;
+  $('titel').value = a.titel; $('tekst').value = a.tekst ?? '';
+  $('url').value = a.url.replace(/^apps\/([\w.-]+)\/index\.html$/, '$1');
+  $('formfout').hidden = true;
+  $('venster').showModal(); $('titel').focus();
+}
+$('vak').onchange = () => { $('eigenveld').hidden = $('vak').value !== ''; if (!$('vak').value) $('eigen').focus(); };
+$('nieuw').onclick = () => openVenster(-1);
+$('annuleer').onclick = () => $('venster').close();
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  let url = $('url').value.trim();
+  if (url && !extern(url)) {
+    url = url.replace(/\\/g, '/').replace(/^\.?\/+|\/+$/g, '');
+    if (!/\.html?(?:[?#]|$)/i.test(url)) url += '/index.html';
+    if (!url.startsWith('apps/')) url = 'apps/' + url;
+  }
+  const oud = apps[index];
+  const a = { id: '', ...oud, titel: $('titel').value.trim(), vak: $('vak').value || $('eigen').value.trim(), tekst: $('tekst').value.trim(), url, zichtbaar: oud?.zichtbaar ?? true, art: oud?.art ?? 'loep', kleur: oud?.kleur ?? '#c8c8e6' };
+  let melding = fout(a);
+  if (!melding && apps.some((x, i) => i !== index && x.url === url)) melding = 'Deze app staat al in de lijst.';
+  if (melding) { $('formfout').textContent = melding; $('formfout').hidden = false; return; }
+  if (!a.id) {
+    const basis = a.titel.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'app';
+    a.id = basis; for (let n = 2; apps.some(x => x.id === a.id); n++) a.id = basis + '-' + n;
+  }
+  if (oud) apps[index] = a; else apps.push(a);
+  $('venster').close(); toon(); controleer(a);
+};
+
+$('lijst').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = +b.dataset.i, a = apps[i], doe = b.dataset.doe;
+  if (doe === 'pas') return openVenster(i);
+  if (doe === 'zicht') a.zichtbaar = a.zichtbaar === false;
+  if (doe === 'weg') { if (!confirm('"' + a.titel + '" uit de lijst halen? De map op GitHub blijft bestaan tot je ze daar verwijdert.')) return; apps.splice(i, 1); }
+  if (doe === 'op' || doe === 'neer') { const j = buur(i, doe === 'op' ? -1 : 1); [apps[i], apps[j]] = [apps[j], apps[i]]; }
+  toon();
+  const terug = doe === 'weg' ? null : document.querySelector('[data-doe="' + doe + '"][data-i="' + apps.indexOf(a) + '"]:not(:disabled)');
+  (terug ?? $('nieuw')).focus();
+};
+
+$('kopieer').onclick = async () => {
+  try { await navigator.clipboard.writeText(json()); $('gekopieerd').textContent = 'Gekopieerd'; }
+  catch { $('gekopieerd').textContent = 'Kopiëren lukt niet in deze browser. Gebruik de knop Download lesson.json.'; }
+};
+$('download').onclick = () => {
+  const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([json()], { type: 'application/json' })); l.download = 'lesson.json'; l.click();
+  setTimeout(() => URL.revokeObjectURL(l.href), 1000);
+};
+$('herstel').onclick = () => { if (confirm('Al je wijzigingen op deze pagina wissen?')) { apps = JSON.parse(origineel); toon(); } };
+window.addEventListener('beforeunload', e => { if (gewijzigd() && $('gekopieerd').textContent !== 'Gekopieerd') e.preventDefault(); });
+
+leesLijst().then(lijst => { apps = lijst; origineel = json(); toon(); apps.forEach(controleer); }).catch(() => {
+  $('nieuw').disabled = true;
+  $('lijst').innerHTML = '<div class="melding"><h2>lesson.json kan niet gelezen worden</h2><p>' + (location.protocol === 'file:' ? 'Open deze pagina via je online adres, niet vanaf je computer.' : 'Waarschijnlijk staat er een fout in het bestand. Open op GitHub de <b>History</b> van lesson.json en zet de vorige versie terug.') + '</p></div>';
+});
+</script>
+</body>
+</html>
