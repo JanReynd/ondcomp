@@ -2,7 +2,7 @@
   {
     "id": "ovur-cyclus",
     "titel": "De OVUR-cyclus",
-    "vak": "Hele traject",
+    "vak": "Leerpad",
     "tekst": "Leer in vier fasen hoe je een onderzoek opzet, uitvoert en evalueert. Met theorie, oefeningen en een exit ticket per fase.",
     "url": "apps/ovur/index.html",
     "zichtbaar": true,
@@ -27,6 +27,16 @@
     "url": "apps/onderzoeksopzet/index.html",
     "zichtbaar": true,
     "art": "pen",
+    "kleur": "#c8c8e6"
+  },
+  {
+    "id": "ai",
+    "titel": "AI",
+    "vak": "AI",
+    "tekst": "Hoe zet je AI-tools in op een verantwoorde manier?",
+    "url": "apps/ocai/index.html",
+    "zichtbaar": true,
+    "art": "loep",
     "kleur": "#c8c8e6"
   }
 ]
