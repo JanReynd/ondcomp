@@ -45,6 +45,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .app .pijl{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--wit);color:var(--blauw);transition:background-color .15s,color .15s}
 .app:hover{background:#E4E4F3}
 .app:hover .pijl,.app:focus-visible .pijl{background:var(--blauw);color:var(--wit)}
+.leeg{display:flex;align-items:center;min-height:3.25rem;padding:1rem 1.5rem;border:1px dashed var(--blauw-3);border-radius:12px;font-weight:400}
 .melding{padding:1.5rem;border-radius:12px;background:var(--licht);margin-block:1.5rem 3rem}
 .melding h2{margin-bottom:.4rem}
 .voet{border-top:1px solid var(--blauw-4);margin-top:1.5rem;padding-block:1.75rem 2.75rem;font-size:.98rem}

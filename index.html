@@ -36,12 +36,13 @@ function kaart(a) {
     (a.tekst ? '<p>' + esc(a.tekst) + '</p>' : '') + (weg ? '<small>Opent in een nieuw tabblad</small>' : '') + '</span>' + pijl + '</a></li>';
 }
 function toon() {
-  const woorden = $('zoek').value.toLowerCase().trim().split(/\s+/);
+  const zoekt = $('zoek').value.trim();
+  const woorden = zoekt.toLowerCase().split(/\s+/);
   const gevonden = apps.filter(a => woorden.every(w => [a.titel, a.tekst, a.vak].join(' ').toLowerCase().includes(w)));
-  $('lijst').innerHTML = groepeer(gevonden).map(g =>
+  $('lijst').innerHTML = groepeer(gevonden, !zoekt).map(g =>
     '<section class="fase"><div class="naam"><span class="letter' + (g.letter.length > 1 ? ' breed' : '') + '" aria-hidden="true">' + esc(g.letter) + '</span><h2>' + esc(g.naam) + '</h2>' +
-    (g.uitleg ? '<p>' + esc(g.uitleg) + '</p>' : '') + '</div><ul class="apps">' + g.apps.map(kaart).join('') + '</ul></section>').join('') ||
-    '<div class="melding"><h2>' + (apps.length ? 'Geen app gevonden' : 'Er staan nog geen apps klaar') + '</h2><p>' + (apps.length ? 'Probeer een ander zoekwoord.' : 'Kom later terug.') + '</p></div>';
+    (g.uitleg ? '<p>' + esc(g.uitleg) + '</p>' : '') + '</div>' + (g.apps.length ? '<ul class="apps">' + g.apps.map(kaart).join('') + '</ul>' : '<p class="leeg">Voor deze fase is er nog geen app.</p>') + '</section>').join('') ||
+    '<div class="melding"><h2>Geen app gevonden</h2><p>Probeer een ander zoekwoord.</p></div>';
 }
 leesLijst().then(lijst => {
   apps = lijst.filter(a => !fout(a) && a.zichtbaar !== false);

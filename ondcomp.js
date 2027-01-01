@@ -3,7 +3,7 @@
 /* De groepen, in de volgorde waarin ze op de startpagina staan.
    Een app met een andere waarde bij "vak" krijgt vanzelf een eigen groep onderaan. */
 const FASEN = [
-  { naam: 'Hele traject', letter: 'OVUR', uitleg: 'Deze apps gebruik je van het begin tot het einde van je onderzoek.' },
+  { naam: 'Leerpad', letter: 'OVUR', uitleg: 'Deze apps gebruik je van het begin tot het einde van je onderzoek.' },
   { naam: 'Oriënteren', letter: 'O', uitleg: 'Wat wil je te weten komen?' },
   { naam: 'Voorbereiden', letter: 'V', uitleg: 'Welke bronnen en welke methode gebruik je?' },
   { naam: 'Uitvoeren', letter: 'U', uitleg: 'Hoe verzamel en verwerk je je gegevens?' },
@@ -26,12 +26,13 @@ function fout(app) {
   return '';
 }
 
-/* Groepeert apps per fase: eerst de vaste volgorde, daarna eigen groepen. */
-function groepeer(apps) {
+/* Groepeert apps per fase: eerst de vaste volgorde, daarna eigen groepen.
+   Met ookLeeg = true blijven de vaste fasen zonder apps ook staan. */
+function groepeer(apps, ookLeeg = false) {
   const namen = [...FASEN.map(f => f.naam), ...apps.map(a => a.vak)];
   return [...new Set(namen)]
     .map(naam => ({ ...(FASEN.find(f => f.naam === naam) ?? { naam, letter: naam[0].toUpperCase(), uitleg: '' }), apps: apps.filter(a => a.vak === naam) }))
-    .filter(g => g.apps.length);
+    .filter(g => g.apps.length || ookLeeg);
 }
 
 async function leesLijst() {
@@ -39,5 +40,6 @@ async function leesLijst() {
   if (!r.ok) throw Error('lesson.json niet gevonden');
   const lijst = await r.json();
   if (!Array.isArray(lijst)) throw Error('lesson.json is geen lijst');
-  return lijst;
+  /* 'Hele traject' is de oude naam van de groep 'Leerpad'. */
+  return lijst.map(a => a?.vak === 'Hele traject' ? { ...a, vak: 'Leerpad' } : a);
 }

@@ -83,7 +83,7 @@ async function controleer(a) {
 
 function openVenster(i) {
   index = i;
-  const a = apps[i] ?? { titel: '', tekst: '', vak: 'Hele traject', url: '' };
+  const a = apps[i] ?? { titel: '', tekst: '', vak: 'Leerpad', url: '' };
   $('venstertitel').textContent = i < 0 ? 'App toevoegen' : 'App aanpassen';
   $('uploadtip').hidden = i >= 0;
   $('uploadtip').innerHTML = 'Staat de map van je app nog niet op GitHub? ' + (github ? naarBuiten('/upload/main/apps', 'Upload ze eerst in de map apps') + '.' : 'Upload ze eerst in de map <b>apps</b>.');
